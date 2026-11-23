@@ -1,0 +1,98 @@
+{
+  "project_info": {
+    "project_number": "565312465847",
+    "project_id": "fixora-88115",
+    "storage_bucket": "fixora-88115.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:565312465847:android:3ee3fe84bf1250a622d632",
+        "android_client_info": {
+          "package_name": "com.fixora.requester"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "565312465847-sijnnb3t2gd41rvve1evrekkelrpgd98.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.fixora.requester",
+            "certificate_hash": "dc73b167a9c100132b0e6c98e72176be95594b43"
+          }
+        },
+        {
+          "client_id": "565312465847-55mjml9bnf5hrkc22v252c8njkq0a6ri.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyClvSolc0zp8h4wpUamfnW-vM5BCoPw-T8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "565312465847-55mjml9bnf5hrkc22v252c8njkq0a6ri.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "565312465847-30hcmjjlunnpj1ojdk04sosjed8347ml.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.Fixora.ios"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:565312465847:android:3ee3fe84bf1250a622d632",
+        "android_client_info": {
+          "package_name": "com.fixora.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "565312465847-sijnnb3t2gd41rvve1evrekkelrpgd98.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.fixora.app",
+            "certificate_hash": "dc73b167a9c100132b0e6c98e72176be95594b43"
+          }
+        },
+        {
+          "client_id": "565312465847-55mjml9bnf5hrkc22v252c8njkq0a6ri.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyClvSolc0zp8h4wpUamfnW-vM5BCoPw-T8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "565312465847-55mjml9bnf5hrkc22v252c8njkq0a6ri.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "565312465847-30hcmjjlunnpj1ojdk04sosjed8347ml.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.Fixora.ios"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
