@@ -59,7 +59,10 @@ class NotificationRepository {
     return response;
   }
 
-  Future<int?> getDomesticUnreadCount() async {
+  /// Returns null when the count cannot be read. With [rethrowErrors] the
+  /// underlying [ApiException] is rethrown instead (used by the background
+  /// poller to tell network failures apart and retry).
+  Future<int?> getDomesticUnreadCount({bool rethrowErrors = false}) async {
     try {
       final response = await _apiClient.get(DomesticApiList.unreadCount);
       if (response != null && response is Map<String, dynamic>) {
@@ -81,6 +84,7 @@ class NotificationRepository {
       }
     } catch (e) {
       debugPrint('[NotificationRepository] getDomesticUnreadCount failed: $e');
+      if (rethrowErrors) rethrow;
     }
     return null;
   }

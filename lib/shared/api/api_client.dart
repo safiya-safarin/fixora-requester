@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import '../constants/api_list.dart'; // The user updated it to api_list.dart
@@ -117,6 +119,7 @@ class ApiClient {
 
     String message;
     int? statusCode = error.response?.statusCode;
+    final bool isNetworkError = _isNetworkError(error);
 
     switch (error.type) {
       case DioExceptionType.connectionTimeout:
@@ -139,7 +142,23 @@ class ApiClient {
         }
     }
 
-    return ApiException(message, statusCode);
+    return ApiException(message, statusCode, isNetworkError);
+  }
+
+  /// Connection problems (offline, DNS failure, timeouts) as opposed to a
+  /// real response from the server.
+  static bool _isNetworkError(DioException error) {
+    switch (error.type) {
+      case DioExceptionType.connectionError:
+      case DioExceptionType.connectionTimeout:
+      case DioExceptionType.sendTimeout:
+      case DioExceptionType.receiveTimeout:
+        return true;
+      case DioExceptionType.unknown:
+        return error.response == null && error.error is SocketException;
+      default:
+        return false;
+    }
   }
 
   /// Extracts error message from varied backend error responses

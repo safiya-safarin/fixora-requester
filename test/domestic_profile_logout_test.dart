@@ -43,7 +43,8 @@ class MockNotificationRepository extends NotificationRepository {
   Future<void> unregisterFcmToken() async {}
 
   @override
-  Future<int?> getDomesticUnreadCount() async => 0;
+  Future<int?> getDomesticUnreadCount({bool rethrowErrors = false}) async =>
+      0;
 
   @override
   Future<dynamic> fetchDomesticNotifications({

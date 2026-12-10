@@ -10,6 +10,7 @@ import '../repositories/notification_repository.dart';
 import '../utils/schedule_time_helper.dart';
 import '../widgets/notification_message_card.dart';
 import 'notification_navigation_handler.dart';
+import 'notification_poller.dart';
 
 // High Importance Notification Channel Definition
 const AndroidNotificationChannel _fixoraNotificationChannel =
@@ -25,6 +26,10 @@ const AndroidNotificationChannel _fixoraNotificationChannel =
 final FlutterLocalNotificationsPlugin _localNotificationsPluginInstance =
     FlutterLocalNotificationsPlugin();
 
+// Runs in a separate background isolate where network access is limited
+// (Android Doze) and the app's Dio/auth setup does not exist. It must NOT call
+// the backend: it only shows the notification. The badge is refreshed by
+// NotificationPoller when the app comes back to the foreground.
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
@@ -148,6 +153,7 @@ class NotificationService {
               debugPrint(
                 '[FCM] Notification tapped from local notification tray',
               );
+              NotificationPoller.instance.refreshSoon();
               _handleNavigation(data);
             } catch (e) {
               debugPrint('[FCM] Error parsing local notification payload: $e');
@@ -218,6 +224,8 @@ class NotificationService {
         debugPrint('[FCM] Data: ${message.data}');
 
         await _showLocalNotification(message);
+        // Update the unread badge shortly after a push arrives in the foreground.
+        NotificationPoller.instance.refreshSoon();
       });
 
       // 9. Background / Minimized Notification Tap Listener
@@ -225,6 +233,9 @@ class NotificationService {
         debugPrint(
           '[FCM] Notification tapped from background/minimized state: ${message.messageId}',
         );
+        // Refresh the badge after the network is back instead of calling the
+        // API immediately on resume.
+        NotificationPoller.instance.refreshSoon();
         final data = _extractPayloadData(message);
         _handleNavigation(data);
       });
@@ -236,6 +247,7 @@ class NotificationService {
           '[FCM] Initial notification received from terminated state: ${initialMessage.messageId}',
         );
         WidgetsBinding.instance.addPostFrameCallback((_) {
+          NotificationPoller.instance.refreshSoon();
           final data = _extractPayloadData(initialMessage);
           _handleNavigation(data);
         });
