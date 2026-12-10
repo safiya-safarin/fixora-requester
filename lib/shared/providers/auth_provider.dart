@@ -11,6 +11,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import '../repositories/auth_repository.dart';
 import '../repositories/notification_repository.dart';
 import '../utils/shared_preferences_helper.dart';
+import '../services/notification_poller.dart';
 
 class AuthProvider with ChangeNotifier {
   final AuthRepository _authRepository;
@@ -54,6 +55,7 @@ class AuthProvider with ChangeNotifier {
         await SharedPreferencesHelper.saveUserRole('requester');
 
         await _registerFcmToken();
+        NotificationPoller.instance.start();
 
         _setLoading(false);
         return true;
@@ -69,6 +71,7 @@ class AuthProvider with ChangeNotifier {
   }
 
   Future<void> logout() async {
+    NotificationPoller.instance.stop();
     await _notificationRepository.unregisterFcmToken();
     await _authRepository.googleLogout();
     await SharedPreferencesHelper.removeToken();
@@ -181,6 +184,7 @@ class AuthProvider with ChangeNotifier {
         );
 
         await _registerFcmToken();
+        NotificationPoller.instance.start();
 
         _setLoading(false);
         return true;
@@ -280,6 +284,7 @@ class AuthProvider with ChangeNotifier {
                 ? 'Home'
                 : 'Commercial',
           );
+          NotificationPoller.instance.start();
         }
         _setLoading(false);
         return true;
@@ -347,6 +352,7 @@ class AuthProvider with ChangeNotifier {
         await SharedPreferencesHelper.saveAccountType('Home');
 
         await _registerFcmToken();
+        NotificationPoller.instance.start();
 
         _setLoading(false);
         return true;

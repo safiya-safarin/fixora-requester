@@ -1,5 +1,6 @@
 class ApiList {
-  static const String baseUrl = 'https://fixora-backend-qsl7.onrender.com';
+  // AWS backend (the old Render host no longer resolves).
+  static const String baseUrl = 'https://fixora-api.versalaxis.com';
 
   // Auth Endpoints
   static const String loginApi = '$baseUrl/api/auth/login';

@@ -1,3 +1,4 @@
+import '../../../shared/constants/api_list.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -652,7 +653,7 @@ class _DoublePaymentProposalDetailScreenState
         detail.companyDetails!['logo'] != null) {
       logoUrl = detail.companyDetails!['logo'].toString();
       if (!logoUrl.startsWith('http')) {
-        logoUrl = 'https://fixora-backend-qsl7.onrender.com$logoUrl';
+        logoUrl = '${ApiList.baseUrl}$logoUrl';
       }
     }
 

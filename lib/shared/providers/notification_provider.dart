@@ -73,10 +73,29 @@ class NotificationProvider with ChangeNotifier {
     }).toList();
   }
 
-  Future<void> fetchNotifications({int page = 1, int limit = 20}) async {
-    _isLoading = true;
-    _errorMessage = null;
-    notifyListeners();
+  Future<void> fetchNotifications({int page = 1, int limit = 20}) =>
+      _loadNotifications(page: page, limit: limit, silent: false);
+
+  /// Background refresh used by [NotificationPoller].
+  ///
+  /// Never shows the loading spinner or an error message and keeps the current
+  /// list when the request fails. Network errors (offline, "Failed host
+  /// lookup", timeouts) are rethrown so the poller can retry later.
+  Future<void> refreshSilently() async {
+    await checkDomesticStatus();
+    await _loadNotifications(page: 1, limit: 20, silent: true);
+  }
+
+  Future<void> _loadNotifications({
+    required int page,
+    required int limit,
+    required bool silent,
+  }) async {
+    if (!silent) {
+      _isLoading = true;
+      _errorMessage = null;
+      notifyListeners();
+    }
 
     try {
       final dynamic response;
@@ -85,7 +104,9 @@ class NotificationProvider with ChangeNotifier {
           page: page,
           limit: limit,
         );
-        final unread = await _notificationRepository.getDomesticUnreadCount();
+        final unread = await _notificationRepository.getDomesticUnreadCount(
+          rethrowErrors: silent,
+        );
         if (unread != null) {
           _serverUnreadCount = unread;
         }
@@ -98,8 +119,11 @@ class NotificationProvider with ChangeNotifier {
 
       if (response != null && response is Map<String, dynamic>) {
         if (response['success'] == false) {
+          // A background refresh keeps what is already on screen.
+          if (silent) return;
           _errorMessage =
-              response['message']?.toString() ?? 'Failed to load notifications.';
+              response['message']?.toString() ??
+              'Failed to load notifications.';
           _notifications = [];
           if (_isDomestic && _serverUnreadCount == null) {
             _serverUnreadCount = 0;
@@ -131,6 +155,7 @@ class NotificationProvider with ChangeNotifier {
           _serverUnreadCount = _notifications.where((n) => !n.isRead).length;
         }
       } else {
+        if (silent) return;
         _errorMessage =
             response?['message']?.toString() ?? 'Failed to load notifications.';
         if (_isDomestic && _serverUnreadCount == null) {
@@ -138,15 +163,32 @@ class NotificationProvider with ChangeNotifier {
         }
       }
     } catch (e) {
-      if (e is ApiException) {
-        _errorMessage = e.message;
-      } else {
-        _errorMessage = 'An error occurred: $e';
+      final isNetworkError = e is ApiException && e.isNetworkError;
+      if (silent) {
+        // Keep the current list and badge. Let the poller retry network errors;
+        // anything else (e.g. 401) is ignored here and never logs the user out.
+        if (isNetworkError) rethrow;
+        return;
       }
-      _serverUnreadCount = 0;
-      _notifications = [];
+      if (isNetworkError) {
+        // Network hiccup: keep the list and badge already shown and only
+        // report a problem when there is nothing to show.
+        if (_notifications.isEmpty) {
+          _errorMessage = e.message;
+        }
+      } else {
+        if (e is ApiException) {
+          _errorMessage = e.message;
+        } else {
+          _errorMessage = 'An error occurred: $e';
+        }
+        _serverUnreadCount = 0;
+        _notifications = [];
+      }
     } finally {
-      _isLoading = false;
+      if (!silent) {
+        _isLoading = false;
+      }
       notifyListeners();
     }
   }

@@ -45,6 +45,8 @@ import 'requester/providers/payment_provider.dart';
 import 'shared/repositories/notification_repository.dart';
 import 'shared/services/notification_service.dart';
 import 'shared/providers/notification_provider.dart';
+import 'shared/services/notification_poller.dart';
+import 'shared/utils/shared_preferences_helper.dart';
 import 'requester/services/site_visit_service.dart';
 import 'requester/repositories/site_visit_repository.dart';
 import 'requester/providers/site_visit_provider.dart';
@@ -114,6 +116,15 @@ void main() async {
     navigatorKey: globalNavigatorKey,
   );
 
+  // Single lifecycle-aware poller for the notification list / unread badge.
+  final notificationProvider = NotificationProvider(notificationRepository);
+  NotificationPoller.instance.attach(notificationProvider);
+  final savedToken = await SharedPreferencesHelper.getToken();
+  if ((savedToken != null && savedToken.isNotEmpty) ||
+      await SharedPreferencesHelper.isLoggedIn()) {
+    NotificationPoller.instance.start();
+  }
+
   runApp(
     EasyLocalization(
       supportedLocales: AppLanguages.supportedLocales,
@@ -124,8 +135,8 @@ void main() async {
           ChangeNotifierProvider(
             create: (_) => AuthProvider(authRepository, notificationRepository),
           ),
-          ChangeNotifierProvider(
-            create: (_) => NotificationProvider(notificationRepository),
+          ChangeNotifierProvider<NotificationProvider>.value(
+            value: notificationProvider,
           ),
           ChangeNotifierProvider(
             create: (_) => CategoryProvider(categoryRepository),

@@ -20,7 +20,7 @@ class FakeNotificationRepository implements NotificationRepository {
   FakeNotificationRepository({this.domesticUnreadCount = 0});
 
   @override
-  Future<int?> getDomesticUnreadCount() async {
+  Future<int?> getDomesticUnreadCount({bool rethrowErrors = false}) async {
     getDomesticUnreadCountCalls++;
     if (errorToThrow != null) {
       throw errorToThrow!;
